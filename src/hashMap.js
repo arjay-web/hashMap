@@ -29,4 +29,28 @@ export class HashMap {
       this.buckets[hash].push([key, value]);
     }
   }
+
+  get(key) {
+    let hashKey = this.hash(key);
+    if (this.buckets[hashKey] === undefined) return;
+    const pair = this.buckets[hashKey].find((entry) => entry[0] === key);
+    if (!pair) return undefined;
+    return pair[1];
+  }
+
+  has(key) {
+    let hashKey = this.hash(key);
+    if (this.buckets[hashKey] === undefined) return false;
+    return this.buckets[hashKey].some((entry) => entry[0] === key);
+  }
+
+  remove(key) {
+    let hashKey = this.hash(key);
+    if (this.buckets[hashKey] === undefined) return false;
+
+    const index = this.buckets[hashKey].findIndex((entry) => entry[0] === key);
+    if (index === -1) return false;
+    this.buckets[hashKey].splice(index, 1);
+    return true;
+  }
 }

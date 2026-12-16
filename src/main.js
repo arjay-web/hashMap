@@ -4,4 +4,6 @@ const hash = new HashMap();
 
 console.log(hash.hash("apple"));
 
-console.log(hash.buckets);
+hash.set("arjay", "dimaunahan");
+
+console.log(hash.remove("arjay"));
