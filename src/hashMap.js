@@ -16,41 +16,110 @@ export class HashMap {
   }
 
   set(key, value) {
-    let hash = this.hash(key);
+    let index = this.hash(key);
 
-    if (this.buckets[hash] === undefined) {
-      this.buckets[hash] = [];
+    if (index < 0 || index >= this.buckets.length) {
+      throw new Error("Trying to access index out of bounds");
     }
-    const exisitngEntry = this.buckets[hash].find((entry) => entry[0] === key);
+
+    if (this.buckets[index] === undefined) {
+      this.buckets[index] = [];
+    }
+    const exisitngEntry = this.buckets[index].find((entry) => entry[0] === key);
 
     if (exisitngEntry !== undefined) {
       exisitngEntry[1] = value;
     } else {
-      this.buckets[hash].push([key, value]);
+      this.buckets[index].push([key, value]);
     }
   }
 
   get(key) {
-    let hashKey = this.hash(key);
-    if (this.buckets[hashKey] === undefined) return;
-    const pair = this.buckets[hashKey].find((entry) => entry[0] === key);
+    let index = this.hash(key);
+
+    if (index < 0 || index >= this.buckets.length) {
+      throw new Error("Trying to access index out of bounds");
+    }
+
+    if (this.buckets[index] === undefined) return;
+    const pair = this.buckets[index].find((entry) => entry[0] === key);
     if (!pair) return undefined;
     return pair[1];
   }
 
   has(key) {
-    let hashKey = this.hash(key);
-    if (this.buckets[hashKey] === undefined) return false;
-    return this.buckets[hashKey].some((entry) => entry[0] === key);
+    let index = this.hash(key);
+
+    if (index < 0 || index >= this.buckets.length) {
+      throw new Error("Trying to access index out of bounds");
+    }
+
+    if (this.buckets[index] === undefined) return false;
+    return this.buckets[index].some((entry) => entry[0] === key);
   }
 
   remove(key) {
-    let hashKey = this.hash(key);
-    if (this.buckets[hashKey] === undefined) return false;
+    let bucketIndex = this.hash(key);
 
-    const index = this.buckets[hashKey].findIndex((entry) => entry[0] === key);
-    if (index === -1) return false;
-    this.buckets[hashKey].splice(index, 1);
+    if (bucketIndex < 0 || bucketIndex >= this.buckets.length) {
+      throw new Error("Trying to access index out of bounds");
+    }
+
+    if (this.buckets[bucketIndex] === undefined) return false;
+
+    const entryIndex = this.buckets[bucketIndex].findIndex(
+      (entry) => entry[0] === key,
+    );
+    if (entryIndex === -1) return false;
+    this.buckets[bucketIndex].splice(entryIndex, 1);
     return true;
+  }
+
+  length() {
+    let length = 0;
+    this.buckets.forEach((bucket) => {
+      if (bucket === undefined) return;
+      bucket.forEach(() => length++);
+    });
+    return length;
+  }
+
+  clear() {
+    this.buckets.forEach((bucket) => {
+      if (bucket === undefined) return;
+      bucket.splice(0, bucket.length);
+    });
+  }
+
+  keys() {
+    let keys = [];
+
+    this.buckets.forEach((bucket) => {
+      if (bucket === undefined) return;
+      bucket.forEach((entry) => {
+        keys.push(entry[0]);
+      });
+    });
+    return keys;
+  }
+
+  values() {
+    let values = [];
+    this.buckets.forEach((bucket) => {
+      if (bucket === undefined) return;
+      bucket.forEach((entry) => values.push(entry[1]));
+    });
+    return values;
+  }
+
+  entries() {
+    let entries = [];
+    this.buckets.forEach((bucket) => {
+      if (bucket === undefined) return;
+      bucket.forEach((entry) => {
+        entries.push(entry);
+      });
+    });
+    return entries;
   }
 }
