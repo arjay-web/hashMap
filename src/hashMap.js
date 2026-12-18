@@ -1,3 +1,4 @@
+import { LinkedList } from "./linkedList.js";
 export class HashMap {
   constructor() {
     this.loadFactor = 0.75;
@@ -16,21 +17,16 @@ export class HashMap {
   }
 
   set(key, value) {
-    let index = this.hash(key);
+    const index = this.hash(key);
 
     if (index < 0 || index >= this.buckets.length) {
       throw new Error("Trying to access index out of bounds");
     }
-
     if (this.buckets[index] === undefined) {
-      this.buckets[index] = [];
-    }
-    const exisitngEntry = this.buckets[index].find((entry) => entry[0] === key);
-
-    if (exisitngEntry !== undefined) {
-      exisitngEntry[1] = value;
+      this.buckets[index] = new LinkedList();
+      this.buckets[index].append(key, value);
     } else {
-      this.buckets[index].push([key, value]);
+      this.buckets[index].append(key, value);
     }
   }
 
@@ -42,9 +38,13 @@ export class HashMap {
     }
 
     if (this.buckets[index] === undefined) return;
-    const pair = this.buckets[index].find((entry) => entry[0] === key);
-    if (!pair) return undefined;
-    return pair[1];
+
+    let currentNode = this.buckets[index].headNode;
+    while (currentNode !== null && currentNode.key !== key) {
+      currentNode = currentNode.nextNode;
+    }
+    if (currentNode === null) return undefined;
+    return currentNode.value;
   }
 
   has(key) {
