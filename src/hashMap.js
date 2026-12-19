@@ -55,23 +55,45 @@ export class HashMap {
     }
 
     if (this.buckets[index] === undefined) return false;
-    return this.buckets[index].some((entry) => entry[0] === key);
+    let currentNode = this.buckets[index].headNode;
+    while (currentNode !== null && currentNode.key !== key) {
+      currentNode = currentNode.nextNode;
+    }
+    return currentNode !== null;
   }
 
   remove(key) {
-    let bucketIndex = this.hash(key);
+    let index = this.hash(key);
+    const bucket = this.buckets[index];
 
-    if (bucketIndex < 0 || bucketIndex >= this.buckets.length) {
+    if (index < 0 || index >= this.buckets.length) {
       throw new Error("Trying to access index out of bounds");
     }
 
-    if (this.buckets[bucketIndex] === undefined) return false;
+    if (bucket === undefined) return false;
 
-    const entryIndex = this.buckets[bucketIndex].findIndex(
-      (entry) => entry[0] === key,
-    );
-    if (entryIndex === -1) return false;
-    this.buckets[bucketIndex].splice(entryIndex, 1);
+    let currentNode = bucket.headNode;
+    let previousNode = null;
+    while (currentNode !== null && currentNode.key !== key) {
+      previousNode = currentNode;
+      currentNode = currentNode.nextNode;
+    }
+
+    if (currentNode === null) return false;
+
+    if (currentNode === bucket.headNode) {
+      bucket.headNode = currentNode.nextNode;
+    } else {
+      previousNode.nextNode = currentNode.nextNode;
+    }
+
+    if (currentNode === bucket.tailNode) {
+      bucket.tailNode = previousNode;
+    }
+
+    if (bucket.headNode === null) {
+      bucket.tailNode = null;
+    }
     return true;
   }
 
